@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: family-location-system
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate"
+    startCommand: "daphne -b 0.0.0.0 -p $PORT family_location_system.asgi:application"
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: USE_REDIS
+        value: "True"
+      - key: REDIS_URL
+        fromService:
+          name: family-location-redis
+          type: redis
+          property: connectionString
+      - key: DATABASE_URL
+        fromDatabase:
+          name: family-location-db
+          property: connectionString
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+
+  - type: redis
+    name: family-location-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: family-location-db
+    plan: free

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Families{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary"></i> My Families</h3>
+  <div>
+    <a href="{% url 'family:join' %}" class="btn btn-outline-primary me-2"><i class="bi bi-key-fill"></i> Join with Code</a>
+    <a href="{% url 'family:create' %}" class="btn btn-primary"><i class="bi bi-plus-circle-fill"></i> Create Family</a>
+  </div>
+</div>
+
+{% if memberships %}
+<div class="row g-3">
+  {% for m in memberships %}
+  <div class="col-md-6 col-lg-4">
+    <a href="{% url 'family:detail' m.family.id %}" class="text-decoration-none">
+      <div class="member-card p-4 h-100">
+        <h5 class="fw-bold mb-1">{{ m.family.name }}</h5>
+        <p class="text-muted-app small mb-2">{{ m.family.description|default:"No description" }}</p>
+        <span class="badge text-bg-primary text-uppercase">{{ m.get_role_display }}</span>
+        <span class="badge text-bg-light border">{{ m.family.member_count }} members</span>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-people" style="font-size:3rem;" class="text-muted-app"></i>
+  <p class="text-muted-app mt-3">You're not part of any family yet.</p>
+</div>
+{% endif %}
+{% endblock %}

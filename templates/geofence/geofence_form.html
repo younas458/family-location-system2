@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}New Safe Zone{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h4 class="fw-bold mb-3"><i class="bi bi-shield-plus text-primary"></i> New Safe Zone — {{ family.name }}</h4>
+      <p class="text-muted-app small">Click on the map to set the zone's center point.</p>
+      <div id="geofencePickMap" style="height:350px;border-radius:10px;" class="mb-3"></div>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.latitude }}
+        {{ form.longitude }}
+        <div class="mb-3">
+          <label class="form-label">Zone Name</label>
+          {{ form.name }}
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label">Type</label>
+            {{ form.zone_type }}
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label">Radius (meters)</label>
+            {{ form.radius_meters }}
+          </div>
+        </div>
+        <div class="form-check form-switch mb-2">
+          {{ form.notify_on_enter }}
+          <label class="form-check-label">Notify family when entering</label>
+        </div>
+        <div class="form-check form-switch mb-3">
+          {{ form.notify_on_exit }}
+          <label class="form-check-label">Notify family when leaving</label>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Save Safe Zone</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll('input[type=text], select').forEach(el => el.classList.add(el.tagName === 'SELECT' ? 'form-select' : 'form-control'));
+
+  const pickMap = L.map('geofencePickMap').setView([24.7136, 46.6753], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(pickMap);
+  let marker = null;
+
+  pickMap.on('click', (e) => {
+    document.getElementById('id_latitude').value = e.latlng.lat.toFixed(6);
+    document.getElementById('id_longitude').value = e.latlng.lng.toFixed(6);
+    if (marker) pickMap.removeLayer(marker);
+    marker = L.marker(e.latlng).addTo(pickMap);
+  });
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      pickMap.setView([pos.coords.latitude, pos.coords.longitude], 14);
+    });
+  }
+</script>
+{% endblock %}

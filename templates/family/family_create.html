@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create Family{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h4 class="fw-bold mb-4 text-center"><i class="bi bi-house-heart-fill text-primary"></i> Create a Family</h4>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">Family Name</label>
+      {{ form.name }}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Description (optional)</label>
+      {{ form.description }}
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Create Family</button>
+  </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>document.querySelectorAll('.auth-card input, .auth-card textarea').forEach(el => el.classList.add('form-control'));</script>
+{% endblock %}

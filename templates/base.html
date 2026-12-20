@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Family Circle{% endblock %} | Family Live Location</title>
+<meta name="csrf-token" content="{{ csrf_token }}">
+
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<!-- Leaflet.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg sticky-top app-navbar">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="{% url 'dashboard:index' %}">
+      <i class="bi bi-geo-alt-fill text-primary"></i> Family Circle
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:index' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'family:list' %}"><i class="bi bi-people-fill"></i> Families</a></li>
+        {% if membership %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'location:map' membership.family.id %}"><i class="bi bi-map-fill"></i> Live Map</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'location:history' membership.family.id %}"><i class="bi bi-clock-history"></i> History</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'geofence:list' membership.family.id %}"><i class="bi bi-shield-fill-check"></i> Safe Zones</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'alerts:sos_list' membership.family.id %}"><i class="bi bi-exclamation-triangle-fill text-danger"></i> SOS</a></li>
+        {% endif %}
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item me-2">
+          <button id="themeToggle" class="btn btn-sm btn-outline-secondary" title="Toggle dark/light mode">
+            <i class="bi bi-moon-stars-fill"></i>
+          </button>
+        </li>
+        <li class="nav-item dropdown me-2">
+          <a class="nav-link position-relative" href="{% url 'notifications:list' %}">
+            <i class="bi bi-bell-fill"></i>
+            {% if unread_notification_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ unread_notification_count }}
+            </span>
+            {% endif %}
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle fs-5 me-1"></i> {{ user.first_name|default:user.username }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear"></i> Profile</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:consent' %}"><i class="bi bi-toggle-on"></i> Location Sharing</a></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}"><i class="bi bi-key-fill"></i> Change Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+                <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+              </form>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container-fluid py-3">
+  {% if messages %}
+    <div class="row">
+      <div class="col-lg-8 offset-lg-2">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="{% static 'js/common.js' %}"></script>
+<script src="{% static 'js/theme.js' %}"></script>
+{% if user.is_authenticated %}<script src="{% static 'js/notifications-ws.js' %}"></script>{% endif %}
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

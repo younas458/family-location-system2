@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Location Sharing Consent{% endblock %}
+{% block content %}
+<div class="auth-card" style="max-width:560px;">
+  <div class="text-center mb-4">
+    <i class="bi bi-shield-lock-fill text-primary" style="font-size:2.5rem;"></i>
+    <h3 class="fw-bold mt-2">Location Sharing Consent</h3>
+  </div>
+
+  <div class="alert alert-info small">
+    <strong>Your privacy matters.</strong> We only ever access your location through
+    your browser/device's GPS permission — never through your phone number or SIM card.
+    You can revoke this consent at any time from your profile, and no location data
+    will be recorded while consent is off.
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-check form-switch fs-5 my-4">
+      {{ form.consent }}
+      <label class="form-check-label" for="{{ form.consent.id_for_label }}">
+        {{ form.consent.label }}
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Save Preference</button>
+  </form>
+
+  <p class="text-muted-app small text-center mt-3 mb-0">
+    Current status:
+    {% if profile.location_consent %}
+      <span class="text-success fw-bold">Sharing Enabled</span>
+    {% else %}
+      <span class="text-secondary fw-bold">Sharing Disabled</span>
+    {% endif %}
+  </p>
+</div>
+{% endblock %}

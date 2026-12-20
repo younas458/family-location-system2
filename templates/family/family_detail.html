@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ family.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">{{ family.name }}</h3>
+    <p class="text-muted-app mb-0">{{ family.description }}</p>
+  </div>
+  <div>
+    <a href="{% url 'location:map' family.id %}" class="btn btn-primary"><i class="bi bi-map-fill"></i> Live Map</a>
+    {% if membership.can_invite_members or membership.is_owner_or_parent %}
+    <a href="{% url 'family:invite_create' family.id %}" class="btn btn-outline-primary"><i class="bi bi-person-plus-fill"></i> Invite</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-people-fill"></i> Members ({{ members.count }})</h5>
+      <div class="list-group list-group-flush">
+        {% for m in members %}
+        <div class="list-group-item d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            {% if m.user.profile.avatar %}
+              <img src="{{ m.user.profile.avatar.url }}" class="avatar-circle">
+            {% else %}
+              <div class="avatar-circle">{{ m.user.first_name|slice:":1"|default:m.user.username|slice:":1"|upper }}</div>
+            {% endif %}
+            <div>
+              <div class="fw-semibold">{{ m.user.get_full_name|default:m.user.username }}</div>
+              <span class="badge text-bg-secondary text-uppercase">{{ m.get_role_display }}</span>
+              {% if m.user.profile.location_consent %}
+                <span class="badge text-bg-success">Sharing</span>
+              {% else %}
+                <span class="badge text-bg-light border">Not Sharing</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if membership.is_owner_or_parent and m.user != request.user %}
+          <div class="btn-group btn-group-sm">
+            <a href="{% url 'family:member_permissions' family.id m.id %}" class="btn btn-outline-secondary"><i class="bi bi-gear-fill"></i></a>
+            {% if m.role != 'owner' %}
+            <a href="{% url 'family:remove_member' family.id m.id %}" class="btn btn-outline-danger"><i class="bi bi-person-dash-fill"></i></a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-envelope-paper-fill"></i> Pending Invitations</h5>
+      {% for inv in invitations %}
+      <div class="border rounded p-2 mb-2">
+        <div class="fw-bold">{{ inv.code }}</div>
+        <div class="small text-muted-app">Role: {{ inv.get_invited_role_display }} · Uses: {{ inv.use_count }}/{{ inv.max_uses }}</div>
+        <div class="small text-muted-app">Expires: {{ inv.expires_at|date:"M d, Y" }}</div>
+      </div>
+      {% empty %}
+      <p class="text-muted-app small">No pending invitations.</p>
+      {% endfor %}
+
+      <hr>
+      <a href="{% url 'geofence:list' family.id %}" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+        <i class="bi bi-shield-fill-check"></i> Manage Safe Zones
+      </a>
+      <a href="{% url 'location:history' family.id %}" class="btn btn-outline-secondary btn-sm w-100">
+        <i class="bi bi-clock-history"></i> Location History
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Location History — {{ family.name }}{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary"></i> {{ family.name }} — Location History</h4>
+
+<div class="card p-3 mb-3">
+  <form id="historyFilterForm" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small">Member</label>
+      <select id="filterUser" class="form-select form-select-sm">
+        <option value="">All members</option>
+        {% for m in members %}
+        <option value="{{ m.user.id }}">{{ m.user.get_full_name|default:m.user.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">From</label>
+      <input type="date" id="filterFrom" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">To</label>
+      <input type="date" id="filterTo" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="button" id="applyFilter" class="btn btn-primary btn-sm flex-fill">
+        <i class="bi bi-funnel-fill"></i> Filter
+      </button>
+    </div>
+  </form>
+  <div class="mt-2 d-flex gap-2">
+    <a id="exportCsv" href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+    <a id="exportPdf" href="#" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-pdf"></i> Export PDF</a>
+  </div>
+</div>
+
+<div id="historyMap"></div>
+
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  const FAMILY_ID = {{ family.id }};
+  const map = L.map('historyMap');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19,
+  }).addTo(map);
+  map.setView([24.7136, 46.6753], 12);
+
+  let routeLine = null;
+  let pointMarkers = [];
+
+  function buildQuery() {
+    const params = new URLSearchParams({ family: FAMILY_ID });
+    const user = document.getElementById('filterUser').value;
+    const from = document.getElementById('filterFrom').value;
+    const to = document.getElementById('filterTo').value;
+    if (user) params.set('user', user);
+    if (from) params.set('date_from', from);
+    if (to) params.set('date_to', to);
+    return params;
+  }
+
+  function loadHistory() {
+    const params = buildQuery();
+    apiFetch(`/api/v1/location/history/?${params.toString()}`).then((data) => {
+      const results = data.results || data;
+      renderRoute(results);
+    }).catch((e) => showToast('Failed to load history: ' + e.message, 'danger'));
+
+    document.getElementById('exportCsv').href = `/api/v1/location/history/export/?${params.toString()}&format=csv`;
+    document.getElementById('exportPdf').href = `/api/v1/location/history/export/?${params.toString()}&format=pdf`;
+  }
+
+  function renderRoute(points) {
+    if (routeLine) map.removeLayer(routeLine);
+    pointMarkers.forEach(m => map.removeLayer(m));
+    pointMarkers = [];
+
+    if (!points.length) return;
+    const latlngs = points.slice().reverse().map(p => [p.latitude, p.longitude]);
+    routeLine = L.polyline(latlngs, { color: '#0d6efd', weight: 4, opacity: 0.7 }).addTo(map);
+    map.fitBounds(routeLine.getBounds().pad(0.2));
+
+    points.slice(0, 100).forEach((p) => {
+      const marker = L.circleMarker([p.latitude, p.longitude], { radius: 5, color: '#0d6efd' })
+        .bindPopup(`<b>${p.username}</b><br>${p.address || ''}<br>${new Date(p.recorded_at).toLocaleString()}`)
+        .addTo(map);
+      pointMarkers.push(marker);
+    });
+  }
+
+  document.getElementById('applyFilter').addEventListener('click', loadHistory);
+  loadHistory();
+</script>
+{% endblock %}

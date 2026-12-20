@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if active_sos_count > 0 %}
+<div class="sos-active-banner p-3 mb-3 d-flex justify-content-between align-items-center">
+  <div><i class="bi bi-exclamation-triangle-fill fs-4"></i> <strong>{{ active_sos_count }} active SOS alert{{ active_sos_count|pluralize }}!</strong></div>
+  <a href="{% url 'alerts:sos_list' family.id %}" class="btn btn-light btn-sm">View</a>
+</div>
+{% endif %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Welcome, {{ user.first_name|default:user.username }} 👋</h3>
+    <p class="text-muted-app mb-0">{{ family.name }}</p>
+  </div>
+  {% if memberships.count > 1 %}
+  <select class="form-select w-auto" onchange="window.location.href='?family='+this.value">
+    {% for m in memberships %}
+    <option value="{{ m.family.id }}" {% if m.family.id == family.id %}selected{% endif %}>{{ m.family.name }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted-app small">Total Members</div>
+          <div class="stat-value">{{ total_members }}</div>
+        </div>
+        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted-app small">Online Now</div>
+          <div class="stat-value">{{ online_count }}</div>
+        </div>
+        <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-wifi"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted-app small">Sharing Location</div>
+          <div class="stat-value">{{ sharing_count }}</div>
+        </div>
+        <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-geo-alt-fill"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="text-muted-app small">Today's Updates</div>
+          <div class="stat-value">{{ todays_updates }}</div>
+        </div>
+        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-arrow-repeat"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-map-fill text-primary"></i> Quick Map Preview</h5>
+        <a href="{% url 'location:map' family.id %}" class="btn btn-sm btn-primary">Open Full Map</a>
+      </div>
+      <div id="dashMap" style="height:340px;border-radius:12px;"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Recent Alerts</h5>
+      {% for alert in recent_alerts %}
+      <div class="border-bottom pb-2 mb-2">
+        <div class="fw-semibold">{{ alert.triggered_by.get_full_name|default:alert.triggered_by.username }}</div>
+        <div class="small text-muted-app">{{ alert.triggered_at|timesince }} ago · {{ alert.get_status_display }}</div>
+      </div>
+      {% empty %}
+      <p class="text-muted-app small">No alerts recently. 🎉</p>
+      {% endfor %}
+      <a href="{% url 'alerts:sos_list' family.id %}" class="btn btn-outline-secondary btn-sm w-100 mt-2">View All Alerts</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  const dashMap = L.map('dashMap').setView([24.7136, 46.6753], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(dashMap);
+  apiFetch('/api/v1/location/current/?family={{ family.id }}').then((data) => {
+    const results = data.results || data;
+    const pts = [];
+    results.forEach((loc) => {
+      L.marker([loc.latitude, loc.longitude]).addTo(dashMap).bindPopup(loc.full_name);
+      pts.push([loc.latitude, loc.longitude]);
+    });
+    if (pts.length) dashMap.fitBounds(pts, { maxZoom: 13 });
+  }).catch(() => {});
+</script>
+{% endblock %}

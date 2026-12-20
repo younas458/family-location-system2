@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-bell-fill text-primary"></i> Notifications</h4>
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Mark all as read</button>
+  </form>
+</div>
+
+<div class="list-group">
+  {% for n in notifications %}
+  <div class="list-group-item d-flex justify-content-between align-items-center {% if not n.is_read %}fw-semibold{% endif %}">
+    <div>
+      {% if n.notification_type == 'sos' %}<i class="bi bi-exclamation-triangle-fill text-danger"></i>
+      {% elif 'geofence' in n.notification_type %}<i class="bi bi-shield-fill-check text-success"></i>
+      {% elif 'location' in n.notification_type %}<i class="bi bi-geo-alt-fill text-primary"></i>
+      {% else %}<i class="bi bi-people-fill text-secondary"></i>{% endif %}
+      {{ n.message }}
+      <div class="small text-muted-app fw-normal">{{ n.created_at|timesince }} ago</div>
+    </div>
+    {% if not n.is_read %}<span class="badge text-bg-primary rounded-pill">new</span>{% endif %}
+  </div>
+  {% empty %}
+  <p class="text-muted-app">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

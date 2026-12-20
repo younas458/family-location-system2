@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}SOS Alerts — {{ family.name }}{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle-fill text-danger"></i> {{ family.name }} — SOS Alerts</h4>
+
+{% for alert in alerts %}
+<div class="card p-3 mb-2 {% if alert.status == 'active' %}border-danger{% endif %}">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h6 class="fw-bold mb-1">
+        {{ alert.triggered_by.get_full_name|default:alert.triggered_by.username }}
+        {% if alert.status == 'active' %}<span class="badge text-bg-danger">ACTIVE</span>
+        {% elif alert.status == 'resolved' %}<span class="badge text-bg-success">Resolved</span>
+        {% else %}<span class="badge text-bg-secondary">False Alarm</span>{% endif %}
+      </h6>
+      <div class="small text-muted-app">{{ alert.triggered_at|date:"M d, Y H:i" }}</div>
+      <div class="small">Lat: {{ alert.latitude }}, Lng: {{ alert.longitude }}</div>
+      {% if alert.message %}<div class="small fst-italic">"{{ alert.message }}"</div>{% endif %}
+    </div>
+    <div class="d-flex flex-column gap-2">
+      <a href="https://www.openstreetmap.org/?mlat={{ alert.latitude }}&mlon={{ alert.longitude }}#map=16/{{ alert.latitude }}/{{ alert.longitude }}"
+         target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-geo-alt-fill"></i> View Location</a>
+      {% if alert.status == 'active' %}
+      <a href="{% url 'alerts:sos_resolve' family.id alert.id %}" class="btn btn-sm btn-outline-success"><i class="bi bi-check-circle-fill"></i> Resolve</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<p class="text-muted-app">No SOS alerts recorded for this family.</p>
+{% endfor %}
+{% endblock %}

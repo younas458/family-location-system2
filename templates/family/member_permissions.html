@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Member Permissions{% endblock %}
+{% block content %}
+<div class="auth-card" style="max-width:520px;">
+  <h4 class="fw-bold mb-4 text-center"><i class="bi bi-gear-fill text-primary"></i> Permissions: {{ target.user.get_full_name|default:target.user.username }}</h4>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">Role in {{ family.name }}</label>
+      {{ form.role }}
+    </div>
+    {% for field in form %}
+      {% if field.field.widget.input_type == 'checkbox' %}
+      <div class="form-check form-switch mb-2">
+        {{ field }}
+        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      </div>
+      {% endif %}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary w-100 mt-3">Save Permissions</button>
+  </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>document.querySelector('#id_role').classList.add('form-select');</script>
+{% endblock %}

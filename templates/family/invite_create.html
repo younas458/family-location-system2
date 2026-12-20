@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Invite Member{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h4 class="fw-bold mb-4 text-center"><i class="bi bi-person-plus-fill text-primary"></i> Invite to {{ family.name }}</h4>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">Restrict to Email (optional)</label>
+      {{ form.invited_email }}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Role for New Member</label>
+      {{ form.invited_role }}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Max Uses</label>
+      {{ form.max_uses }}
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Generate Invitation Code</button>
+  </form>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.auth-card input').forEach(el => el.classList.add('form-control'));
+document.querySelectorAll('.auth-card select').forEach(el => el.classList.add('form-select'));
+</script>
+{% endblock %}

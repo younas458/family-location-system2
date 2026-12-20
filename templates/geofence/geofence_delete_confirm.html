@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete Safe Zone{% endblock %}
+{% block content %}
+<div class="auth-card text-center">
+  <i class="bi bi-shield-x text-danger" style="font-size:2.5rem;"></i>
+  <h4 class="fw-bold mt-3">Remove "{{ geofence.name }}"?</h4>
+  <p class="text-muted-app">Family members will no longer receive enter/exit alerts for this zone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger w-100 mb-2">Yes, Remove</button>
+  </form>
+  <a href="{% url 'geofence:list' family.id %}" class="btn btn-outline-secondary w-100">Cancel</a>
+</div>
+{% endblock %}
